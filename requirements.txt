@@ -1,11 +1,6 @@
-# 深度学习与向量化相关
-torch
-sentence-transformers
-
-# 数据库驱动（你用的是 PostgreSQL + pgvector，所以用 psycopg2）
-psycopg2-binary
-
-# 环境变量读取工具（用于读取 .env 文件）
+streamlit
+supabase
 python-dotenv
 simhash
+pandas
 pyarrow==24.0.0

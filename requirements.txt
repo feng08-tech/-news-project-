@@ -7,3 +7,4 @@ psycopg2-binary
 
 # 环境变量读取工具（用于读取 .env 文件）
 python-dotenv
+simhash

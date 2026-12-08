@@ -3,7 +3,6 @@ import streamlit as st
 from dotenv import load_dotenv
 
 # 1. 加载环境变量 (本地读取 .env，云端读取 Secrets)
-# 为了兼容云端，我们手动把 st.secrets 注入到 os.environ 中
 if "SUPABASE_URL" in st.secrets:
     os.environ["SUPABASE_URL"] = st.secrets["SUPABASE_URL"]
     os.environ["SUPABASE_KEY"] = st.secrets["SUPABASE_KEY"]
@@ -11,14 +10,14 @@ if "SUPABASE_URL" in st.secrets:
 else:
     load_dotenv() # 本地开发时使用
 
-# 导入你的核心模块
-from jobs.simhash_dedup import get_simhash, find_duplicate, supabase
+# 🌟 改动 1：这里把 supabase 删掉了，换成了 get_supabase
+from jobs.simhash_dedup import get_simhash, find_duplicate, get_supabase
 
 # 2. 设置网页标题
 st.title("📰 AI 新闻查重系统测试")
 st.write("点击下方按钮，模拟一次新闻去重与入库操作。")
 
-# 3. 把所有逻辑放进按钮触发的事件里，这样一打开网页不会卡死
+# 3. 把所有逻辑放进按钮触发的事件里
 if st.button("🚀 开始测试 SimHash 查重"):
     with st.spinner("正在计算指纹并查询数据库..."):
         try:
@@ -50,7 +49,10 @@ if st.button("🚀 开始测试 SimHash 查重"):
                     "region": "cn",
                     "simhash": fp,
                 }
-                res = supabase.table("news").insert(payload).execute()
+                
+                # 🌟 改动 2：用 get_supabase() 替代原来的 supabase
+                res = get_supabase().table("news").insert(payload).execute()
+                
                 st.success(f"🎉 成功入库！")
                 st.json(res.data)
                 

@@ -1,17 +1,12 @@
-# jobs/simhash_dedup.py
 from __future__ import annotations
-
 import os
 import logging
 from decimal import Decimal
 from typing import Any, Optional
-
 from simhash import Simhash
 from supabase import create_client, Client
 
 logger = logging.getLogger(__name__)
-
-# 声明全局变量，先不初始化
 _supabase: Optional[Client] = None
 
 def get_supabase() -> Client:
@@ -44,16 +39,9 @@ def _as_int(value: Any) -> Optional[int]:
 
 def _iter_existing_hashes(batch_size: int = 1000):
     offset = 0
-    client = get_supabase() # 只有真正调用查重的时候才去连接
+    client = get_supabase()
     while True:
-        res = (
-            client.table("news") # 这里用 client
-            .select("id,simhash")
-            .not_.is_("simhash", "null")
-            .order("id")
-            .range(offset, offset + batch_size - 1)
-            .execute()
-        )
+        res = (client.table("news").select("id,simhash").not_.is_("simhash", "null").order("id").range(offset, offset + batch_size - 1).execute())
         rows = res.data or []
         for row in rows:
             h = _as_int(row.get("simhash"))
